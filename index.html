@@ -976,6 +976,18 @@
     </footer>
   </div>
 
+    <script>
+  // 自動累加並取得來訪人數（將 1qx-2026-recap 換成你專屬的名稱即可）
+  fetch('https://api.counterapi.dev/v1/1qx-2026-recap/visits/up')
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('visitor-count').textContent = data.count;
+    })
+    .catch(() => {
+      document.getElementById('visitor-count').textContent = '1';
+    });
+</script>
+
   <!-- 1:1 照片裁切視窗 (Cropper.js 1.6.2) -->
   <div class="modal fade" id="cropModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
