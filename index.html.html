@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026年度回顧</title>
+  <!-- 社群分享卡片標題設定 -->
+  <meta property="og:title" content="2026年度回顧">
+  <meta property="og:description" content="製作屬於你的 2026 年度回顧 9:16 復古像素手帳剪貼">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2026年度回顧">
+  <meta name="twitter:description" content="製作屬於你的 2026 年度回顧 9:16 復古像素手帳剪貼">
+
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Cropper.js 1.6.2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
+  <!-- Google Fonts: Silkscreen & Press Start 2P 英文像素字體 + Noto Sans TC 黑體 (供名字欄使用) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <!-- html2canvas 1.4.1 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+  <!-- Cropper.js 1.6.2 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js" crossorigin="anonymous"></script>
+  <!-- Bootstrap 5.3.3 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    /* 1. 完整繁體中文像素字體：Cubic 11 俐方體 11 號 v1.430 (收錄 8,000+ 繁體常用字與注音) */
+    @font-face {
+      font-family: 'Cubic 11';
+      src: url('https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@v1.430/fonts/web/Cubic_11.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@v1.430/fonts/web/Cubic_11.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* 2. 雙重繁體像素備援：Fusion Pixel 12px 縫合像素字體 (補齊罕見字與全形標點) */
+    @font-face {
+      font-family: 'Fusion Pixel 12px';
+      src: url('https://cdn.jsdelivr.net/npm/fusion-pixel-font@2024.10.25/dist/fusion-pixel-12px-proportional-zh_hant.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --pixel-font: 'Silkscreen', 'Cubic 11', 'Fusion Pixel 12px', sans-serif;
+      --pixel-display: 'Press Start 2P', 'Silkscreen', 'Cubic 11', 'Fusion Pixel 12px', sans-serif;
+      --heiti-name-font: 'Silkscreen', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body, input, button, select, textarea, .editable-text, .modal {
+      font-family: var(--pixel-font);
+      letter-spacing: 0.4px;
+    }
+
+    /* 證件「名字」欄位專屬：英文維持像素風，中文使用清晰黑體 (Noto Sans TC / 蘋方 / 微軟正黑體) */
+    #field-name {
+      font-family: var(--heiti-name-font);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    body {
+      background-color: #ebe6dc;
+      color: #242220;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 響應式外層縮放容器：完全貼合縮放後尺寸，消除多餘留白 */
+    #canvas-outer-box {
+      position: relative;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 3px solid #242220;
+      box-shadow: 6px 6px 0px rgba(36, 34, 32, 0.22);
+    }
+
+    #canvas-scale-wrapper {
+      width: 720px;
+      height: 1280px;
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* 9:16 匯出主畫布 (720 x 1280) + IG 限動安全邊距 (上下 84px, 左右 48px) */
+    #export-canvas {
+      width: 720px;
+      height: 1280px;
+      padding: 84px 48px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: background 0.25s ease;
+    }
+
+    /* --- 6 種復古像素手帳底紙紋理 --- */
+    .paper-grid {
+      background-color: #f7f3eb;
+      background-image:
+        linear-gradient(#e2dcd0 1px, transparent 1px),
+        linear-gradient(90deg, #e2dcd0 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .paper-kraft {
+      background-color: #d6bc98;
+      background-image: radial-gradient(rgba(92, 64, 32, 0.18) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+    .paper-cream {
+      background-color: #fdf6e3;
+      background-image: linear-gradient(#e5d8be 1px, transparent 1px);
+      background-size: 100% 24px;
+    }
+    .paper-pink {
+      background-color: #fff0f3;
+      background-image:
+        linear-gradient(#ffd6e0 2px, transparent 2px),
+        linear-gradient(90deg, #ffd6e0 2px, transparent 2px);
+      background-size: 24px 24px;
+    }
+    .paper-matcha {
+      background-color: #eef4ed;
+      background-image: radial-gradient(#aec5ac 2px, transparent 2px);
+      background-size: 20px 20px;
+    }
+    .paper-dark {
+      background-color: #202024;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    /* 頂部標題列 */
+    .scrapbook-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed rgba(90, 82, 74, 0.55);
+      padding-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .paper-dark .scrapbook-header {
+      border-bottom-color: rgba(255, 255, 255, 0.3);
+    }
+    .header-title {
+      font-family: var(--pixel-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: #242220;
+      margin: 0;
+      letter-spacing: 1.5px;
+    }
+    .paper-dark .header-title {
+      color: #f7f3eb;
+    }
+    .header-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border: 2px solid #242220;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #242220;
+      box-shadow: 2px 2px 0px #242220;
+    }
+
+    /* 微傾斜與像素紙膠帶 */
+    .tilt-slight-left { transform: rotate(-0.6deg); }
+    .tilt-slight-right { transform: rotate(0.6deg); }
+
+    .washi-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 92px;
+      height: 18px;
+      opacity: 0.92;
+      z-index: 6;
+      border: 1px solid rgba(36, 34, 32, 0.25);
+      pointer-events: none;
+    }
+    .tape-pink   { background: rgba(255, 168, 184, 0.92); }
+    .tape-yellow { background: rgba(253, 224, 115, 0.92); transform: translateX(-50%) rotate(2deg); }
+    .tape-blue   { background: rgba(162, 210, 255, 0.92); transform: translateX(-50%) rotate(2deg); }
+    .tape-stripe {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(244, 162, 97, 0.9),
+        rgba(244, 162, 97, 0.9) 6px,
+        rgba(255, 255, 255, 0.9) 6px,
+        rgba(255, 255, 255, 0.9) 12px
+      );
+    }
+
+    /* 1. 證件比例個人檔案卡 */
+    .id-card {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #242220;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 4px 4px 0px #242220;
+      flex-shrink: 0;
+    }
+    .id-card-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #242220;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .id-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .id-avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 6px;
+      background: #f2efe9;
+      border: 2px dashed #6b645c;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .id-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .stat-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .stat-pill {
+      background: #f5f2eb;
+      border: 2px solid #242220;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* 中段雙欄區塊：左 4x3 年曆，右 Memo + 重要時刻 */
+    .middle-section {
+      display: grid;
+      grid-template-columns: 332px 1fr;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    /* 2. 4x3 十二個月年曆卡片 */
+    .calendar-card {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #242220;
+      border-radius: 10px;
+      padding: 12px 10px 10px;
+      box-shadow: 4px 4px 0px #242220;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-mini-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #3d3833;
+      border-bottom: 2px dashed #bdb6aa;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .month-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .month-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #242220;
+      margin-bottom: 2px;
+      line-height: 1.1;
+    }
+    .month-slot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #f3f0e8;
+      border: 1.5px dashed #7c7469;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .month-slot .placeholder-icon {
+      font-size: 14px;
+    }
+
+    /* 右側上下兩張卡容器 */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 3. 半高 Memo 便條紙 (無迴紋針) */
+    .memo-card {
+      position: relative;
+      background: #fffbe6;
+      border: 2.5px solid #242220;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 4px 4px 0px #242220;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .memo-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5c4f38;
+      border-bottom: 2px solid #e0d4ad;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    .memo-lines {
+      flex: 1;
+      font-size: 12px;
+      line-height: 22px;
+      background-image: linear-gradient(transparent 21px, #e5dac0 22px);
+      background-size: 100% 22px;
+      color: #2d2923;
+      word-break: break-word;
+    }
+
+    /* 4. 2026 重要時刻卡 (3 條日期下拉 + 事件文字) */
+    .moments-card {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #242220;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 4px 4px 0px #242220;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .moment-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1.5px dashed #d6cfc2;
+    }
+    .moment-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .date-picker-group {
+      display: inline-flex;
+      align-items: center;
+      background: #f4f1ea;
+      border: 1.5px solid #242220;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .date-select {
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 700;
+      color: #242220;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      appearance: auto;
+    }
+    .export-date-text {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: #242220;
+    }
+    /* 匯出時將下拉選單切換成純文字，並隱藏空白佔位符 */
+    .exporting-mode .date-select,
+    .exporting-mode .date-slash {
+      display: none !important;
+    }
+    .exporting-mode .export-date-text {
+      display: inline !important;
+    }
+    .exporting-mode .placeholder-icon {
+      opacity: 0 !important;
+    }
+    .moment-text {
+      flex: 1;
+      font-size: 12px;
+      color: #242220;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 5. 世界旅行足跡地圖卡 (純內嵌 SVG，圖釘邊緣不被裁切) */
+    .map-card {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #242220;
+      border-radius: 10px;
+      padding: 10px 14px 12px;
+      box-shadow: 4px 4px 0px #242220;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 250px;
+      overflow: visible;
+    }
+    .world-map-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      border: 2px solid #242220;
+      border-radius: 8px;
+      overflow: visible;
+    }
+    .world-map-surface {
+      position: absolute;
+      inset: 0;
+      background: #dff0f8;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .world-map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #map-pins-layer {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .map-pin {
+      position: absolute;
+      width: 22px;
+      height: 28px;
+      transform: translate(-50%, -100%);
+      filter: drop-shadow(2px 2px 0px rgba(36, 34, 32, 0.35));
+      animation: pinDrop 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      overflow: visible;
+    }
+    @keyframes pinDrop {
+      from { transform: translate(-50%, -160%) scale(0.6); opacity: 0; }
+      to   { transform: translate(-50%, -100%) scale(1); opacity: 1; }
+    }
+
+    /* 6. 復古像素黑膠唱片機卡片 */
+    .vinyl-card {
+      position: relative;
+      background: #fdfbf7;
+      border: 2.5px solid #242220;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 4px 4px 0px #242220;
+      flex-shrink: 0;
+    }
+    .vinyl-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #3d3833;
+      border-bottom: 2px dashed #bdb6aa;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .turntable-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .turntable-deck {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      background: #2b2927;
+      border-radius: 8px;
+      border: 2.5px solid #1a1918;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .vinyl-disc {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(
+        #181818,
+        #181818 3px,
+        #2b2b2b 4px,
+        #181818 5px
+      );
+      border: 2px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .vinyl-disc.spinning {
+      animation: spinVinyl 4s linear infinite;
+    }
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .vinyl-label {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ff6b6b;
+      border: 2px solid #fff;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .vinyl-spindle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      background: #e5e5e5;
+      border: 1.5px solid #222;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .tonearm {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 6px;
+      height: 54px;
+      background: #d4d0c8;
+      border: 1.5px solid #242220;
+      border-radius: 2px;
+      transform-origin: top center;
+      transform: rotate(12deg);
+      transition: transform 0.45s ease;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .tonearm::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #888;
+      border: 1.5px solid #222;
+    }
+    .tonearm::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: -2px;
+      width: 8px;
+      height: 10px;
+      background: #e63946;
+      border-radius: 2px;
+    }
+    .tonearm.active {
+      transform: rotate(32deg);
+    }
+    .track-nameplate {
+      flex: 1;
+      min-width: 0;
+      background: #f4f1ea;
+      border: 2px solid #242220;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    /* 共用照片槽與可編輯文字樣式 */
+    .photo-slot {
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .photo-slot:hover {
+      filter: brightness(0.95);
+    }
+    .photo-slot .placeholder-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b645c;
+      text-align: center;
+      width: 90%;
+      pointer-events: none;
+    }
+    .photo-slot .preview-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    .editable-text {
+      outline: none;
+      border-radius: 3px;
+      padding: 1px 4px;
+      cursor: text;
+    }
+    .editable-text:hover, .editable-text:focus {
+      background: rgba(255, 224, 102, 0.55);
+    }
+
+    /* 控制面板卡片 */
+    .control-panel {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 2.5px solid #242220;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 4px 4px 0px #242220;
+    }
+
+    /* 地點膠囊按鈕 */
+    .place-chip {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 2px solid #242220;
+      background: #f8f6f2;
+      color: #242220;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .place-chip.active {
+      background: #e63946;
+      color: #ffffff;
+      box-shadow: 2px 2px 0px #242220;
+    }
+
+    /* 歌曲搜尋結果列表 */
+    .song-result-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1.5px solid #242220;
+      background: #faf8f5;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .song-result-item:hover {
+      background: #fff3bf;
+    }
+    .song-result-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      border: 1px solid #242220;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* 底紙切換按鈕 */
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      border: 2px solid #8c857b;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .theme-btn.active {
+      border-color: #242220;
+      border-width: 3px;
+      box-shadow: 2px 2px 0px #242220;
+      transform: scale(1.06);
+    }
+
+    /* 裁切視窗舞台 */
+    .crop-stage {
+      width: 100%;
+      height: 320px;
+      background: #1a1a1a;
+      overflow: hidden;
+      border-radius: 6px;
+      border: 2px solid #242220;
+    }
+    .crop-stage img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* 自訂提示 Toast */
+    #toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #242220;
+      color: #fff;
+      padding: 9px 18px;
+      border: 2px solid #fff;
+      border-radius: 6px;
+      font-size: 12px;
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+    }
+    #toast-box.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* 底部製作者署名與訪客計數器 */
+    .creator-credit {
+      font-size: 12px;
+      color: #5c564f;
+      letter-spacing: 0.8px;
+      margin-top: 18px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container py-3 d-flex flex-column align-items-center">
+    <!-- 網頁頂部標題 -->
+    <header class="text-center mb-2">
+      <h1 class="h4 fw-bold mb-0">2026年度回顧</h1>
+    </header>
+
+    <!-- 9:16 畫布外層縮放容器 -->
+    <div id="canvas-outer-box" class="my-2">
+      <div id="canvas-scale-wrapper">
+        
+        <!-- 實際匯出畫布 (720x1280，含 IG 限動安全邊距 84px / 48px) -->
+        <div id="export-canvas" class="paper-grid">
+          
+          <!-- 畫布頂部標題列 (像素風 2026 RECAP) -->
+          <div class="scrapbook-header">
+            <span class="header-badge">ARCHIVE LOG</span>
+            <h2 class="header-title">2026 RECAP</h2>
+            <span class="header-badge">JAN - DEC</span>
+          </div>
+
+          <!-- 1. 證件比例個人檔案卡 -->
+          <div class="id-card tilt-slight-left">
+            <div class="washi-tape tape-pink"></div>
+            <div class="id-card-bar">
+              <span>2026 PROFILE ID</span>
+              <span>NO. 2026-01</span>
+            </div>
+            <div class="id-body">
+              <div class="id-avatar photo-slot" data-slot="avatar" title="點擊上傳並裁切大頭貼">
+                <img src="" alt="" class="preview-img d-none">
+                <span class="placeholder-icon">+ 頭貼</span>
+                <input type="file" accept="image/*" class="d-none file-input">
+              </div>
+              <div class="id-info">
+                <div class="text-muted" style="font-size: 10px;">NAME / 暱稱</div>
+                <div id="field-name" class="editable-text fs-5 text-truncate" contenteditable="true" data-placeholder="點擊輸入暱稱">點擊輸入暱稱</div>
+                <div class="editable-text small text-secondary text-truncate" contenteditable="true" data-placeholder="@2026_memory">@2026_memory</div>
+                <div class="stat-row">
+                  <div class="stat-pill">
+                    <span class="editable-text fw-bold" contenteditable="true" data-placeholder="12">12</span>
+                    <span class="editable-text" contenteditable="true" data-placeholder="場旅行">場旅行</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="editable-text fw-bold" contenteditable="true" data-placeholder="99+">99+</span>
+                    <span class="editable-text" contenteditable="true" data-placeholder="杯咖啡">杯咖啡</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="editable-text fw-bold" contenteditable="true" data-placeholder="#充實2026">#充實2026</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中段雙欄區：左 4x3 十二個月年曆，右 Memo + 重要時刻 -->
+          <div class="middle-section">
+            
+            <!-- 2. 橫4 x 直3 十二個月年曆 (純英文縮寫 JAN - DEC) -->
+            <div class="calendar-card tilt-slight-right">
+              <div class="washi-tape tape-yellow"></div>
+              <div class="card-mini-title">
+                <span>2026 CALENDAR</span>
+                <span>1:1 SNAP</span>
+              </div>
+              <div class="month-grid" id="month-grid-container">
+                <!-- 由 JS 動態生成 JAN ~ DEC 共 12 格 -->
+              </div>
+            </div>
+
+            <!-- 右側上下分層卡片 -->
+            <div class="right-stack">
+              
+              <!-- 3. 半高 Memo 便條紙 (無迴紋針) -->
+              <div class="memo-card tilt-slight-left">
+                <div class="memo-header">MEMO.TXT // 給 2026 的筆記</div>
+                <div class="memo-lines editable-text" contenteditable="true" data-placeholder="點擊輸入今年最想記住的心情與給自己的話...">點擊輸入今年最想記住的心情與給自己的話...</div>
+              </div>
+
+              <!-- 4. 2026 重要時刻 (3 條日期下拉選單 + 事件) -->
+              <div class="moments-card tilt-slight-right">
+                <div class="card-mini-title mb-1">
+                  <span>2026 重要時刻</span>
+                  <span>MOMENTS</span>
+                </div>
+                <div id="moments-list">
+                  <!-- 由 JS 生成 3 條日期下拉 + 可編輯事件列 -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 5. 真實世界旅行足跡地圖 (純內嵌 SVG，圖釘邊緣不被裁切) -->
+          <div class="map-card tilt-slight-left">
+            <div class="washi-tape tape-blue"></div>
+            <div class="card-mini-title">
+              <span>2026 TRAVEL FOOTPRINT // 年度旅行足跡</span>
+              <span id="visited-count-badge">0 PLACES</span>
+            </div>
+            <div class="world-map-stage">
+              <div class="world-map-surface">
+                <!-- 標準 Equirectangular 投影世界地圖向量輪廓 (viewBox: 0 0 1000 500, 經度 -180~180, 緯度 85~-60) -->
+                <svg class="world-map-svg" viewBox="0 0 1000 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="1000" height="500" fill="#dff0f8"/>
+                  <!-- 經緯度參考網格線 -->
+                  <g stroke="#c6e2f0" stroke-width="1" stroke-dasharray="4 4">
+                    <line x1="0" y1="293" x2="1000" y2="293"/>
+                    <line x1="500" y1="0" x2="500" y2="500"/>
+                    <line x1="0" y1="146" x2="1000" y2="146"/>
+                    <line x1="0" y1="410" x2="1000" y2="410"/>
+                    <line x1="250" y1="0" x2="250" y2="500"/>
+                    <line x1="750" y1="0" x2="750" y2="500"/>
+                  </g>
+                  <!-- 真實大陸區塊路徑 (WGS84 Equirectangular 校準) -->
+                  <g fill="#f6f3ea" stroke="#7d766b" stroke-width="1.6" stroke-linejoin="round">
+                    <!-- 北美洲與中美洲 -->
+                    <path d="M 42,68 L 118,52 L 195,48 L 265,65 L 315,92 L 332,126 L 298,148 L 278,176 L 266,205 L 246,216 L 236,245 L 258,266 L 276,274 L 262,282 L 234,264 L 204,238 L 185,204 L 164,174 L 146,134 L 106,112 L 58,96 Z"/>
+                    <!-- 格陵蘭 -->
+                    <path d="M 342,24 L 418,18 L 442,46 L 402,82 L 356,74 Z"/>
+                    <!-- 南美洲 -->
+                    <path d="M 278,276 L 326,276 L 368,302 L 402,332 L 394,376 L 364,418 L 336,462 L 316,474 L 304,442 L 298,386 L 284,334 Z"/>
+                    <!-- 冰島 -->
+                    <path d="M 434,66 L 462,64 L 464,78 L 436,80 Z"/>
+                    <!-- 英國與愛爾蘭 -->
+                    <path d="M 474,98 L 496,94 L 502,118 L 478,122 Z"/>
+                    <!-- 歐洲大陸 -->
+                    <path d="M 488,128 L 516,116 L 538,88 L 578,66 L 614,72 L 612,108 L 598,136 L 582,152 L 556,156 L 538,162 L 518,154 L 494,156 L 484,142 Z"/>
+                    <!-- 非洲大陸 -->
+                    <path d="M 482,166 L 542,164 L 588,174 L 618,214 L 642,238 L 622,284 L 604,344 L 576,396 L 548,402 L 532,356 L 522,302 L 486,282 L 464,244 L 466,196 Z"/>
+                    <!-- 馬達加斯加 -->
+                    <path d="M 624,334 L 638,332 L 634,368 L 620,366 Z"/>
+                    <!-- 亞洲大陸 -->
+                    <path d="M 612,72 L 698,54 L 812,56 L 928,68 L 964,84 L 916,112 L 876,128 L 866,162 L 844,186 L 826,216 L 796,226 L 784,258 L 766,262 L 758,232 L 732,216 L 704,246 L 686,214 L 656,204 L 624,212 L 594,174 L 598,136 Z"/>
+                    <!-- 日本列島 -->
+                    <path d="M 882,144 L 896,138 L 902,162 L 884,182 L 874,176 Z"/>
+                    <!-- 台灣 -->
+                    <path d="M 835,204 L 842,204 L 841,216 L 834,216 Z"/>
+                    <!-- 菲律賓 -->
+                    <path d="M 836,226 L 848,228 L 852,256 L 838,254 Z"/>
+                    <!-- 印尼與馬來群島 -->
+                    <path d="M 768,274 L 804,282 L 838,284 L 872,292 L 868,304 L 814,302 L 764,288 Z"/>
+                    <!-- 澳洲 -->
+                    <path d="M 818,338 L 882,334 L 922,362 L 914,404 L 868,414 L 822,394 Z"/>
+                    <!-- 紐西蘭 -->
+                    <path d="M 946,416 L 966,412 L 958,444 L 938,442 Z"/>
+                  </g>
+                </svg>
+              </div>
+              <!-- 動態插上的立體像素圖釘層（獨立在圓角裁切框外，確保上左右不被截斷） -->
+              <div id="map-pins-layer"></div>
+            </div>
+          </div>
+
+          <!-- 6. 復古像素黑膠唱片機卡片 -->
+          <div class="vinyl-card tilt-slight-right">
+            <div class="washi-tape tape-stripe"></div>
+            <div class="vinyl-header">
+              <span>2026 SOUNDTRACK // 年度循環單曲</span>
+              <span id="vinyl-status-tag">READY</span>
+            </div>
+            <div class="turntable-body">
+              <div class="turntable-deck">
+                <div class="vinyl-disc" id="vinyl-disc" title="點擊黑膠可暫停或繼續播放">
+                  <div class="vinyl-label photo-slot" data-slot="album" title="點擊上傳或搜尋專輯封面">
+                    <img src="" alt="" class="preview-img d-none">
+                    <input type="file" accept="image/*" class="d-none file-input">
+                  </div>
+                  <div class="vinyl-spindle"></div>
+                </div>
+                <div class="tonearm" id="vinyl-tonearm"></div>
+              </div>
+              <div class="track-nameplate">
+                <div class="text-muted" style="font-size: 10px;">NOW PLAYING / 年度主打歌</div>
+                <div class="editable-text fw-bold fs-6 text-truncate mt-1" id="track-title-display" contenteditable="true" data-placeholder="輸入或搜尋年度愛歌">輸入或搜尋年度愛歌</div>
+                <div class="editable-text small text-secondary text-truncate mt-1" id="track-artist-display" contenteditable="true" data-placeholder="歌手 / 創作者名稱">歌手 / 創作者名稱</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 互動控制面板區 (畫布外部) -->
+    <div class="d-flex flex-column gap-3 w-100 mt-2" style="max-width: 440px;">
+      
+      <!-- 1. 旅行足跡地點勾選與自訂 -->
+      <div class="control-panel">
+        <div class="fw-bold small mb-2">2026 去過的地方（點擊插上地圖圖釘）</div>
+        <div class="d-flex flex-wrap gap-1 mb-2" id="preset-places-box">
+          <!-- 由 JS 渲染預設地點膠囊 -->
+        </div>
+        <div class="input-group input-group-sm">
+          <input type="text" id="custom-place-input" class="form-control border-dark" placeholder="輸入其他城市或國家（如：京都、巴黎、冰島）">
+          <button class="btn btn-dark" type="button" id="add-custom-place-btn">新增圖釘</button>
+        </div>
+      </div>
+
+      <!-- 2. 年度循環歌曲搜尋（無放大鏡 emoji、無播放按鈕，點選即自動旋轉播放） -->
+      <div class="control-panel">
+        <div class="fw-bold small mb-2">年度循環歌曲搜尋（點選自動帶入封面並播放）</div>
+        <div class="input-group input-group-sm mb-2">
+          <input type="text" id="song-search-input" class="form-control border-dark" placeholder="輸入歌名或歌手名稱...">
+          <button class="btn btn-dark" type="button" id="song-search-btn">搜尋歌曲</button>
+        </div>
+        <div id="song-search-results" class="d-flex flex-column gap-1"></div>
+      </div>
+
+      <!-- 3. 手帳底紙切換 -->
+      <div class="control-panel">
+        <div class="fw-bold small mb-2">選擇手帳底紙</div>
+        <div class="d-flex flex-wrap gap-2 justify-content-between" id="theme-selector">
+          <button class="theme-btn active paper-grid" data-theme="paper-grid" title="經典方眼紙"></button>
+          <button class="theme-btn paper-kraft" data-theme="paper-kraft" title="復古牛皮紙"></button>
+          <button class="theme-btn paper-cream" data-theme="paper-cream" title="奶油橫線紙"></button>
+          <button class="theme-btn paper-pink" data-theme="paper-pink" title="草莓牛奶格紋"></button>
+          <button class="theme-btn paper-matcha" data-theme="paper-matcha" title="抹茶綠點陣紙"></button>
+          <button class="theme-btn paper-dark" data-theme="paper-dark" title="黑卡紙相簿"></button>
+        </div>
+      </div>
+
+      <!-- 4. 匯出與重設按鈕 -->
+      <div class="d-flex gap-2">
+        <button id="btn-download" class="btn btn-dark flex-grow-1 py-2 fw-bold border-2 border-dark" style="box-shadow: 3px 3px 0px #242220;">
+          儲存 9:16 圖片
+        </button>
+        <button id="btn-reset" class="btn btn-outline-dark py-2 px-3 fw-bold bg-white border-2 border-dark" style="box-shadow: 3px 3px 0px #242220;">
+          撕掉重貼
+        </button>
+      </div>
+
+    </div>
+
+    <!-- 底部製作人署名與來訪人數計數器 -->
+    <footer class="creator-credit text-center">
+      made by 1qx_zzz ｜ VISITORS: <span id="visitor-count">1</span>
+    </footer>
+  </div>
+
+  <!-- 1:1 照片裁切視窗 (Cropper.js 1.6.2) -->
+  <div class="modal fade" id="cropModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-2 border-dark rounded-3">
+        <div class="modal-header py-2">
+          <h5 class="modal-title fs-6 fw-bold">裁切照片 (1:1 正方形)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="crop-stage">
+            <img id="crop-image-target" src="" alt="待裁切圖片">
+          </div>
+          <div class="d-flex justify-content-center gap-2 mt-3">
+            <button type="button" class="btn btn-sm btn-outline-dark" id="crop-zoom-in">放大 +</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" id="crop-zoom-out">縮小 -</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" id="crop-rotate">旋轉 90°</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="crop-reset">重置</button>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-sm btn-dark fw-bold" id="crop-confirm-btn">確認裁切並貼上</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 圖片匯出預覽視窗 (支援手機/沙盒環境長按儲存) -->
+  <div class="modal fade" id="exportPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-2 border-dark rounded-3">
+        <div class="modal-header py-2">
+          <h5 class="modal-title fs-6 fw-bold">2026 年度回顧已生成！</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <p class="small text-muted mb-2">若未自動下載，請直接「長按下方圖片」儲存至相簿</p>
+          <img id="exported-result-img" src="" alt="2026年度回顧輸出結果" class="img-fluid rounded-2 border border-dark shadow-sm" style="max-height: 62vh;">
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">關閉</button>
+          <button type="button" class="btn btn-sm btn-dark fw-bold" id="modal-redownload-btn">再次下載 PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隱藏音訊播放器 -->
+  <audio id="bg-audio-player" preload="none"></audio>
+
+  <!-- 浮動提示訊息 -->
+  <div id="toast-box"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const CANVAS_WIDTH = 720;
+      const CANVAS_HEIGHT = 1280;
+      const outerBox = document.getElementById('canvas-outer-box');
+      const wrapper = document.getElementById('canvas-scale-wrapper');
+      const exportCanvas = document.getElementById('export-canvas');
+      const toastBox = document.getElementById('toast-box');
+
+      let toastTimer;
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBox.classList.remove('show'), 2600);
+      }
+
+      // ============================================================
+      // 0. 訪客計數器 (CounterAPI)
+      // ============================================================
+      const visitorEl = document.getElementById('visitor-count');
+      fetch('https://api.counterapi.dev/v1/1qx-2026-recap/visits/up')
+        .then(res => res.json())
+        .then(data => {
+          if (data && typeof data.count === 'number') {
+            visitorEl.textContent = data.count.toLocaleString();
+          } else {
+            visitorEl.textContent = '1';
+          }
+        })
+        .catch(() => {
+          visitorEl.textContent = '1';
+        });
+
+      // ============================================================
+      // 1. 響應式等比例縮放 (精準鎖定外框寬高，消除上下多餘留白)
+      // ============================================================
+      function resizeCanvas() {
+        const availableWidth = Math.min(window.innerWidth - 28, 440);
+        const scale = availableWidth / CANVAS_WIDTH;
+        outerBox.style.width = `${CANVAS_WIDTH * scale}px`;
+        outerBox.style.height = `${CANVAS_HEIGHT * scale}px`;
+        wrapper.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // ============================================================
+      // 2. 動態生成 4x3 十二個月年曆 (JAN ~ DEC 純英文縮寫)
+      // ============================================================
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const monthGrid = document.getElementById('month-grid-container');
+      months.forEach((m, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'month-cell';
+        cell.innerHTML = `
+          <div class="month-label">${m}</div>
+          <div class="month-slot photo-slot" data-slot="month-${idx + 1}" title="點擊上傳 ${m} 照片">
+            <img src="" alt="${m}" class="preview-img d-none">
+            <span class="placeholder-icon">+</span>
+            <input type="file" accept="image/*" class="d-none file-input">
+          </div>
+        `;
+        monthGrid.appendChild(cell);
+      });
+
+      // ============================================================
+      // 3. 動態生成 2026 重要時刻 (3 條日期下拉選單 + 自動清空文字)
+      // ============================================================
+      const momentsList = document.getElementById('moments-list');
+      const defaultMoments = [
+        { m: '03', d: '15', text: '點擊輸入第一件難忘的事' },
+        { m: '07', d: '22', text: '點擊輸入第二件重要時刻' },
+        { m: '11', d: '08', text: '點擊輸入第三件年度成就' }
+      ];
+
+      function buildOptions(max, selectedVal) {
+        let html = '';
+        for (let i = 1; i <= max; i++) {
+          const val = String(i).padStart(2, '0');
+          html += `<option value="${val}" ${val === selectedVal ? 'selected' : ''}>${val}</option>`;
+        }
+        return html;
+      }
+
+      defaultMoments.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'moment-row';
+        row.innerHTML = `
+          <div class="date-picker-group">
+            <select class="date-select month-select" aria-label="月份">${buildOptions(12, item.m)}</select>
+            <span class="date-slash">/</span>
+            <select class="date-select day-select" aria-label="日期">${buildOptions(31, item.d)}</select>
+            <span class="export-date-text">${item.m}/${item.d}</span>
+          </div>
+          <div class="moment-text editable-text" contenteditable="true" data-placeholder="${item.text}">${item.text}</div>
+        `;
+        const mSel = row.querySelector('.month-select');
+        const dSel = row.querySelector('.day-select');
+        const exportSpan = row.querySelector('.export-date-text');
+
+        function syncDateSpan() {
+          const daysInMonth = new Date(2026, parseInt(mSel.value, 10), 0).getDate();
+          const currentDay = parseInt(dSel.value, 10);
+          if (currentDay > daysInMonth) {
+            dSel.value = String(daysInMonth).padStart(2, '0');
+          }
+          exportSpan.textContent = `${mSel.value}/${dSel.value}`;
+        }
+        mSel.addEventListener('change', syncDateSpan);
+        dSel.addEventListener('change', syncDateSpan);
+
+        momentsList.appendChild(row);
+      });
+
+      // ============================================================
+      // 4. 所有可編輯文字：點擊時自動清空示範文字，未輸入離開則還原
+      // ============================================================
+      function bindAutoClearEditable() {
+        document.querySelectorAll('.editable-text').forEach(el => {
+          el.addEventListener('focus', () => {
+            if (el.dataset.placeholder && el.textContent.trim() === el.dataset.placeholder.trim()) {
+              el.textContent = '';
+            }
+          });
+          el.addEventListener('blur', () => {
+            if (el.textContent.trim() === '' && el.dataset.placeholder) {
+              el.textContent = el.dataset.placeholder;
+            }
+          });
+        });
+      }
+      bindAutoClearEditable();
+
+      // ============================================================
+      // 5. Cropper.js 1.6.2 互動式 1:1 照片裁切系統
+      // ============================================================
+      const cropModalEl = document.getElementById('cropModal');
+      const cropModal = new bootstrap.Modal(cropModalEl);
+      const cropTargetImg = document.getElementById('crop-image-target');
+      let cropperInstance = null;
+      let activePhotoSlot = null;
+
+      function bindPhotoSlots() {
+        document.querySelectorAll('.photo-slot').forEach(slot => {
+          const fileInput = slot.querySelector('.file-input');
+          slot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
+          });
+
+          fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            activePhotoSlot = slot;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              cropTargetImg.src = ev.target.result;
+              cropModal.show();
+            };
+            reader.readAsDataURL(file);
+            fileInput.value = '';
+          });
+        });
+      }
+      bindPhotoSlots();
+
+      cropModalEl.addEventListener('shown.bs.modal', () => {
+        if (cropperInstance) cropperInstance.destroy();
+        cropperInstance = new Cropper(cropTargetImg, {
+          aspectRatio: 1,
+          viewMode: 1,
+          dragMode: 'move',
+          autoCropArea: 0.9,
+          responsive: true,
+          background: false
+        });
+      });
+
+      cropModalEl.addEventListener('hidden.bs.modal', () => {
+        if (cropperInstance) {
+          cropperInstance.destroy();
+          cropperInstance = null;
+        }
+      });
+
+      document.getElementById('crop-zoom-in').addEventListener('click', () => cropperInstance && cropperInstance.zoom(0.1));
+      document.getElementById('crop-zoom-out').addEventListener('click', () => cropperInstance && cropperInstance.zoom(-0.1));
+      document.getElementById('crop-rotate').addEventListener('click', () => cropperInstance && cropperInstance.rotate(90));
+      document.getElementById('crop-reset').addEventListener('click', () => cropperInstance && cropperInstance.reset());
+
+      document.getElementById('crop-confirm-btn').addEventListener('click', () => {
+        if (!cropperInstance || !activePhotoSlot) return;
+        const croppedCanvas = cropperInstance.getCroppedCanvas({
+          width: 600,
+          height: 600,
+          imageSmoothingQuality: 'high'
+        });
+        const dataUrl = croppedCanvas.toDataURL('image/jpeg', 0.92);
+        const previewImg = activePhotoSlot.querySelector('.preview-img');
+        const placeholder = activePhotoSlot.querySelector('.placeholder-icon');
+
+        previewImg.src = dataUrl;
+        previewImg.classList.remove('d-none');
+        if (placeholder) placeholder.classList.add('d-none');
+
+        cropModal.hide();
+        showToast('照片裁切完成並已貼上！');
+      });
+
+      // ============================================================
+      // 6. 精準真實世界地圖足跡 (WGS84 Equirectangular 經緯度換算)
+      // ============================================================
+      function latLonToPercent(lat, lon) {
+        const x = ((lon + 180) / 360) * 100;
+        const y = ((85 - lat) / 145) * 100;
+        return {
+          left: Math.max(2, Math.min(98, x)),
+          top: Math.max(4, Math.min(96, y))
+        };
+      }
+
+      const presetDestinations = [
+        { id: 'tw', name: '台灣', lat: 23.8, lon: 121.0 },
+        { id: 'jp', name: '日本', lat: 36.2, lon: 138.2 },
+        { id: 'kr', name: '韓國', lat: 36.5, lon: 127.8 },
+        { id: 'hk', name: '香港', lat: 22.3, lon: 114.2 },
+        { id: 'th', name: '泰國', lat: 14.5, lon: 100.8 },
+        { id: 'sg', name: '新加坡', lat: 1.35, lon: 103.8 },
+        { id: 'vn', name: '越南', lat: 16.0, lon: 107.8 },
+        { id: 'uk', name: '英國', lat: 53.0, lon: -1.5 },
+        { id: 'fr', name: '法國', lat: 46.8, lon: 2.3 },
+        { id: 'it', name: '義大利', lat: 42.5, lon: 12.5 },
+        { id: 'is', name: '冰島', lat: 64.9, lon: -18.5 },
+        { id: 'us-e', name: '美東', lat: 40.7, lon: -74.0 },
+        { id: 'us-w', name: '美西', lat: 35.5, lon: -119.5 },
+        { id: 'ca', name: '加拿大', lat: 56.1, lon: -106.3 },
+        { id: 'au', name: '澳洲', lat: -26.5, lon: 134.5 },
+        { id: 'nz', name: '紐西蘭', lat: -41.5, lon: 173.0 }
+      ];
+
+      const selectedPlaces = new Map();
+      const presetBox = document.getElementById('preset-places-box');
+      const pinsLayer = document.getElementById('map-pins-layer');
+      const visitedBadge = document.getElementById('visited-count-badge');
+
+      function renderMapPins() {
+        pinsLayer.innerHTML = '';
+        visitedBadge.textContent = `${selectedPlaces.size} PLACES`;
+
+        selectedPlaces.forEach((place) => {
+          const pos = latLonToPercent(place.lat, place.lon);
+          const pin = document.createElement('div');
+          pin.className = 'map-pin';
+          pin.style.left = `${pos.left}%`;
+          pin.style.top = `${pos.top}%`;
+          pin.innerHTML = `
+            <svg viewBox="-2 -2 28 36" width="22" height="28" style="overflow: visible; display: block;" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 8.25 12 20 12 20s12-11.75 12-20c0-6.63-5.37-12-12-12z" fill="#e63946" stroke="#242220" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="12" cy="11" r="4.5" fill="#ffffff"/>
+            </svg>
+          `;
+          pinsLayer.appendChild(pin);
+        });
+      }
+
+      presetDestinations.forEach(dest => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'place-chip';
+        chip.textContent = dest.name;
+        chip.dataset.id = dest.id;
+
+        chip.addEventListener('click', () => {
+          if (selectedPlaces.has(dest.id)) {
+            selectedPlaces.delete(dest.id);
+            chip.classList.remove('active');
+          } else {
+            selectedPlaces.set(dest.id, dest);
+            chip.classList.add('active');
+          }
+          renderMapPins();
+        });
+        presetBox.appendChild(chip);
+      });
+
+      // 自訂地點查詢 (OpenStreetMap Nominatim Geocoding)
+      const customPlaceInput = document.getElementById('custom-place-input');
+      const addCustomBtn = document.getElementById('add-custom-place-btn');
+
+      async function handleAddCustomPlace() {
+        const query = customPlaceInput.value.trim();
+        if (!query) return;
+
+        addCustomBtn.disabled = true;
+        addCustomBtn.textContent = '定位中...';
+
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+          const data = await res.json();
+          if (data && data.length > 0) {
+            const lat = parseFloat(data[0].lat);
+            const lon = parseFloat(data[0].lon);
+            const id = 'custom-' + Date.now();
+            const placeObj = { id, name: query, lat, lon };
+            selectedPlaces.set(id, placeObj);
+
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'place-chip active';
+            chip.textContent = query;
+            chip.addEventListener('click', () => {
+              selectedPlaces.delete(id);
+              chip.remove();
+              renderMapPins();
+            });
+            presetBox.appendChild(chip);
+
+            renderMapPins();
+            customPlaceInput.value = '';
+            showToast(`已在地圖標記「${query}」`);
+          } else {
+            showToast('找不到該地點，請試著輸入更完整的城市或國家名');
+          }
+        } catch (err) {
+          showToast('地理定位連線失敗，請稍後再試');
+        } finally {
+          addCustomBtn.disabled = false;
+          addCustomBtn.textContent = '新增圖釘';
+        }
+      }
+
+      addCustomBtn.addEventListener('click', handleAddCustomPlace);
+      customPlaceInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAddCustomPlace();
+      });
+
+      // ============================================================
+      // 7. iTunes Search API 歌曲搜尋 + 自動套用封面與自動旋轉播放
+      // ============================================================
+      const songInput = document.getElementById('song-search-input');
+      const songSearchBtn = document.getElementById('song-search-btn');
+      const songResultsBox = document.getElementById('song-search-results');
+      const audioPlayer = document.getElementById('bg-audio-player');
+      const vinylDisc = document.getElementById('vinyl-disc');
+      const vinylTonearm = document.getElementById('vinyl-tonearm');
+      const vinylStatusTag = document.getElementById('vinyl-status-tag');
+      const trackTitleDisplay = document.getElementById('track-title-display');
+      const trackArtistDisplay = document.getElementById('track-artist-display');
+
+      async function fetchImageAsDataUrl(url) {
+        try {
+          const response = await fetch(url, { mode: 'cors' });
+          const blob = await response.blob();
+          return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function searchSongs() {
+        const term = songInput.value.trim();
+        if (!term) return;
+
+        songSearchBtn.disabled = true;
+        songSearchBtn.textContent = '搜尋中...';
+        songResultsBox.innerHTML = '';
+
+        try {
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=4&country=TW`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (!data.results || data.results.length === 0) {
+            songResultsBox.innerHTML = '<div class="small text-muted">找不到相符歌曲，請換個關鍵字試試</div>';
+            return;
+          }
+
+          data.results.forEach(track => {
+            const item = document.createElement('div');
+            item.className = 'song-result-item';
+            const highResCover = (track.artworkUrl100 || '').replace('100x100bb', '400x400bb');
+
+            item.innerHTML = `
+              <img src="${track.artworkUrl100}" alt="" class="song-result-thumb">
+              <div class="overflow-hidden flex-grow-1">
+                <div class="fw-bold small text-truncate">${track.trackName}</div>
+                <div class="text-muted text-truncate" style="font-size: 11px;">${track.artistName}</div>
+              </div>
+            `;
+
+            item.addEventListener('click', async () => {
+              trackTitleDisplay.textContent = track.trackName;
+              trackArtistDisplay.textContent = track.artistName;
+
+              const albumSlot = document.querySelector('[data-slot="album"]');
+              const albumImg = albumSlot.querySelector('.preview-img');
+              const safeDataUrl = await fetchImageAsDataUrl(highResCover);
+              if (safeDataUrl) {
+                albumImg.src = safeDataUrl;
+                albumImg.classList.remove('d-none');
+              }
+
+              vinylDisc.classList.add('spinning');
+              vinylTonearm.classList.add('active');
+              vinylStatusTag.textContent = 'PLAYING';
+
+              if (track.previewUrl) {
+                audioPlayer.src = track.previewUrl;
+                audioPlayer.play().catch(() => {
+                  showToast('已套用歌曲與封面（瀏覽器限制自動發聲）');
+                });
+              }
+
+              songResultsBox.innerHTML = '';
+              showToast(`正在播放：${track.trackName}`);
+            });
+
+            songResultsBox.appendChild(item);
+          });
+        } catch (err) {
+          showToast('歌曲搜尋失敗，請檢查網路連線');
+        } finally {
+          songSearchBtn.disabled = false;
+          songSearchBtn.textContent = '搜尋歌曲';
+        }
+      }
+
+      songSearchBtn.addEventListener('click', searchSongs);
+      songInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') searchSongs();
+      });
+
+      // 點擊黑膠外圈可暫停/繼續播放
+      vinylDisc.addEventListener('click', () => {
+        if (!audioPlayer.src) return;
+        if (audioPlayer.paused) {
+          audioPlayer.play().catch(() => {});
+          vinylDisc.classList.add('spinning');
+          vinylTonearm.classList.add('active');
+          vinylStatusTag.textContent = 'PLAYING';
+        } else {
+          audioPlayer.pause();
+          vinylDisc.classList.remove('spinning');
+          vinylTonearm.classList.remove('active');
+          vinylStatusTag.textContent = 'PAUSED';
+        }
+      });
+
+      audioPlayer.addEventListener('ended', () => {
+        vinylDisc.classList.remove('spinning');
+        vinylTonearm.classList.remove('active');
+        vinylStatusTag.textContent = 'READY';
+      });
+
+      // ============================================================
+      // 8. 切換 6 種手帳底紙
+      // ============================================================
+      const themeBtns = document.querySelectorAll('.theme-btn');
+      themeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          themeBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          exportCanvas.className = btn.dataset.theme;
+        });
+      });
+
+      // ============================================================
+      // 9. 撕掉重貼 (兩段式安全重設)
+      // ============================================================
+      const resetBtn = document.getElementById('btn-reset');
+      let resetArmed = false;
+      let resetTimeout;
+
+      resetBtn.addEventListener('click', () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.textContent = '再按一次確認清空';
+          resetBtn.classList.replace('btn-outline-dark', 'btn-danger');
+          resetBtn.classList.remove('bg-white');
+          resetTimeout = setTimeout(() => {
+            resetArmed = false;
+            resetBtn.textContent = '撕掉重貼';
+            resetBtn.classList.replace('btn-danger', 'btn-outline-dark');
+            resetBtn.classList.add('bg-white');
+          }, 3200);
+          return;
+        }
+
+        clearTimeout(resetTimeout);
+        resetArmed = false;
+        resetBtn.textContent = '撕掉重貼';
+        resetBtn.classList.replace('btn-danger', 'btn-outline-dark');
+        resetBtn.classList.add('bg-white');
+
+        document.querySelectorAll('.photo-slot').forEach(slot => {
+          const img = slot.querySelector('.preview-img');
+          const ph = slot.querySelector('.placeholder-icon');
+          img.removeAttribute('src');
+          img.classList.add('d-none');
+          if (ph) ph.classList.remove('d-none');
+        });
+
+        document.querySelectorAll('.editable-text').forEach(el => {
+          if (el.dataset.placeholder) el.textContent = el.dataset.placeholder;
+        });
+
+        selectedPlaces.clear();
+        document.querySelectorAll('.place-chip').forEach(c => c.classList.remove('active'));
+        renderMapPins();
+
+        audioPlayer.pause();
+        audioPlayer.src = '';
+        vinylDisc.classList.remove('spinning');
+        vinylTonearm.classList.remove('active');
+        vinylStatusTag.textContent = 'READY';
+
+        showToast('已清空所有內容！');
+      });
+
+      // ============================================================
+      // 10. html2canvas 1.4.1 高畫質 9:16 匯出 (1440x2560，等待字體載入)
+      // ============================================================
+      let latestExportDataUrl = '';
+      const exportPreviewModal = new bootstrap.Modal(document.getElementById('exportPreviewModal'));
+      const exportedResultImg = document.getElementById('exported-result-img');
+
+      function triggerBlobDownload(dataUrl, filename) {
+        try {
+          const arr = dataUrl.split(',');
+          const mime = arr[0].match(/:(.*?);/)[1];
+          const bstr = atob(arr[1]);
+          let n = bstr.length;
+          const u8arr = new Uint8Array(n);
+          while (n--) u8arr[n] = bstr.charCodeAt(n);
+          const blob = new Blob([u8arr], { type: mime });
+          const blobUrl = URL.createObjectURL(blob);
+
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = blobUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        } catch (e) {
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = dataUrl;
+          link.click();
+        }
+      }
+
+      document.getElementById('modal-redownload-btn').addEventListener('click', () => {
+        if (latestExportDataUrl) {
+          triggerBlobDownload(latestExportDataUrl, '2026-recap.png');
+          showToast('已再次觸發下載！');
+        }
+      });
+
+      document.getElementById('btn-download').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-download');
+        const originalText = btn.textContent;
+        btn.textContent = '圖片產生中...';
+        btn.disabled = true;
+
+        const prevWrapperTransform = wrapper.style.transform;
+        const prevOuterWidth = outerBox.style.width;
+        const prevOuterHeight = outerBox.style.height;
+
+        try {
+          // 確保黑體與繁體中文／英文像素字體皆已完全載入再截圖
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          exportCanvas.querySelectorAll('img').forEach(img => {
+            if (img.src && img.src.startsWith('http') && !img.src.startsWith('data:')) {
+              img.removeAttribute('src');
+              img.classList.add('d-none');
+            }
+          });
+
+          outerBox.style.width = `${CANVAS_WIDTH}px`;
+          outerBox.style.height = `${CANVAS_HEIGHT}px`;
+          wrapper.style.transform = 'scale(1)';
+          exportCanvas.classList.add('exporting-mode');
+
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+          const renderedCanvas = await html2canvas(exportCanvas, {
+            useCORS: true,
+            allowTaint: false,
+            scale: 2,
+            logging: false,
+            width: CANVAS_WIDTH,
+            height: CANVAS_HEIGHT,
+            windowWidth: CANVAS_WIDTH,
+            windowHeight: CANVAS_HEIGHT,
+            scrollX: 0,
+            scrollY: 0,
+            backgroundColor: null
+          });
+
+          const dataUrl = renderedCanvas.toDataURL('image/png', 1.0);
+          latestExportDataUrl = dataUrl;
+
+          triggerBlobDownload(dataUrl, '2026-recap.png');
+
+          exportedResultImg.src = dataUrl;
+          exportPreviewModal.show();
+          showToast('9:16 年度回顧圖片已生成！');
+        } catch (error) {
+          console.error('匯出失敗:', error);
+          showToast('圖片匯出發生錯誤，請確認圖片狀態後再試');
+        } finally {
+          exportCanvas.classList.remove('exporting-mode');
+          outerBox.style.width = prevOuterWidth;
+          outerBox.style.height = prevOuterHeight;
+          wrapper.style.transform = prevWrapperTransform;
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
